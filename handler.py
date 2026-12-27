@@ -35,21 +35,26 @@ def upload_stem(file_path: str, folder: str) -> str:
 def infer_stem_meta(filename: str):
     low = filename.lower()
     mapping = [
-        ("vocals", "Vocals"),
-        ("instrumental", "Instrumental"),
-        ("no_vocals", "Instrumental"),
-        ("drums", "Drums"),
-        ("bass", "Bass"),
-        ("other", "Other"),
         ("kick", "Kick"),
         ("snare", "Snare"),
         ("toms", "Toms"),
-        ("cymbals", "Cymbals"),
+        ("tom", "Toms"),
         ("hihat", "Hi-Hat"),
+        ("(hh)", "Hi-Hat"),
+        ("_hh_", "Hi-Hat"),
+        ("ride", "Ride"),
+        ("crash", "Crash"),
+        ("cymbals", "Cymbals"),
+        ("vocals", "Vocals"),
+        ("instrumental", "Instrumental"),
+        ("no_vocals", "Instrumental"),
+        ("bass", "Bass"),
+        ("other", "Other"),
+        ("drums", "Drums"),
     ]
     for key, label in mapping:
         if key in low:
-            return key, label
+            return key.strip("()_"), label
     base = os.path.splitext(filename)[0]
     return base, base.title()
 
