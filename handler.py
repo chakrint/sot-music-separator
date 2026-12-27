@@ -1,11 +1,12 @@
 import os
+import sys
 import glob
 import shutil
+import traceback
 import subprocess
 import urllib.parse
 import requests
 import runpod
-from audio_separator.separator import Separator
 
 UPLOAD_ENDPOINT = os.environ.get("SOT_UPLOAD_URL", "https://demo.soundsofthai.com/index.php")
 MODEL_DIR = "/tmp/audio-separator-models"
@@ -16,6 +17,7 @@ def upload_stem(file_path: str, folder: str) -> str:
     with open(file_path, "rb") as f:
         res = requests.post(
             UPLOAD_ENDPOINT,
+            headers={"X-API-KEY": os.environ.get("SOT_UPLOAD_KEY", "SOT_SECRET_2026")},
             files={"file": (filename, f, "audio/wav")},
             data={"folder": folder},
             timeout=120,
@@ -53,6 +55,7 @@ def infer_stem_meta(filename: str):
 
 
 def separate_with_audio_separator(input_path: str, out_dir: str, model_filename: str, output_format: str):
+    from audio_separator.separator import Separator
     os.makedirs(MODEL_DIR, exist_ok=True)
     sep = Separator(
         output_dir=out_dir,
@@ -125,9 +128,14 @@ def handler(job):
             stems.append({"name": name, "label": label, "url": url})
 
         return {"stems": stems, "mode": mode, "model": model}
+    except Exception as exc:
+        traceback.print_exc()
+        sys.stdout.flush()
+        return {"error": f"{type(exc).__name__}: {exc}"}
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":
+    print("[sot-music-separator] Starting RunPod serverless worker...", flush=True)
     runpod.serverless.start({"handler": handler})
